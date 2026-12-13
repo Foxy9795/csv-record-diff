@@ -4,13 +4,46 @@ Review two CSV exports by a stable key. The JSON report identifies added and rem
 
 Requires Python 3.11 or newer. There are no runtime dependencies.
 
-```sh
-python csv_record_diff.py examples/before.csv examples/after.csv --key order_id
-python csv_record_diff.py examples/before.csv examples/after.csv --key order_id --summary
+## Usage
+
+```bash
+python csv_record_diff.py before.csv after.csv --key id
 ```
 
-Repeat `--key` for a composite key. Keys and field values are compared exactly, so `001` and `1` are distinct. Inputs must be comma-delimited UTF-8, with an optional BOM, a unique nonblank header, and one nonblank unique key per record. Malformed quotes and uneven row widths are rejected. Both snapshots are read into memory.
+Ignore a column when detecting changed records:
+
+```bash
+python csv_record_diff.py before.csv after.csv --key id --ignore-column timestamp
+```
+
+Ignore multiple columns by repeating the option:
+
+```bash
+python csv_record_diff.py before.csv after.csv --key id --ignore-column timestamp --ignore-column updated_at
+```
+
+Repeat `--key` for a composite key. Keys and field values are compared exactly, so `001` and `1` are distinct.
+
+Inputs must be comma-delimited UTF-8, with an optional BOM, a unique nonblank header, and one nonblank unique key per record. Malformed quotes and uneven row widths are rejected. Both snapshots are read into memory.
+
+## Reports
 
 The detailed report includes record keys and column names. It omits old and new cell values. Use `--summary` to omit record keys too.
 
-Exit codes are **0** for identical records and schema, **1** for differences, and **2** for an invalid input or command. Run `python -m unittest discover -v` to test changes. See [CONTRIBUTING.md](CONTRIBUTING.md) for bug reports and pull requests.
+Ignored columns must exist in both snapshots and cannot be key columns. Ignoring columns affects only changed-record detection. Schema differences and added or removed records are still reported.
+
+## Exit codes
+
+- `0` – Identical records and schema.
+- `1` – Differences detected.
+- `2` – Invalid input or command.
+
+## Testing
+
+Run the test suite with:
+
+```bash
+python -m unittest discover -v
+```
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for bug reports and pull requests.
